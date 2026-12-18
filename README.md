@@ -1,26 +1,31 @@
 # Smart API Rate Limiter
 
-A configurable API rate-limiting service built with Node.js and Express.js. The project aims to control API request traffic, prevent excessive requests, and improve backend reliability using Redis-based request tracking.
+A Redis-powered API rate-limiting service built using Node.js and Express.js. It controls incoming API traffic, tracks client requests, and protects backend services from excessive requests.
 
 ## Features
 
-- REST API using Express.js.
 - IP-based request tracking.
-- Configurable request limits.
-- Redis-based rate limiting (planned).
-- Custom rate-limit response headers.
-- API usage analytics (planned).
-- Docker deployment support (planned).
-- Automated testing with Jest (planned).
+- User-based request identification support.
+- Redis-backed request counters.
+- Atomic request counting using Redis Lua scripts.
+- Configurable request limits and time windows.
+- Different rate limits for different API routes.
+- Standard rate-limit response headers.
+- HTTP 429 responses when limits are exceeded.
+- API usage analytics endpoints.
+- Automated tests using Jest and Supertest.
+- Docker and Docker Compose support.
 
-## Tech Stack
+## Technology Stack
 
-- Node.js
-- Express.js
-- Redis
-- JavaScript
-- Jest
-- Docker
+| Technology | Purpose |
+|---|---|
+| Node.js | Backend runtime |
+| Express.js | REST API framework |
+| Redis | Request tracking and storage |
+| Jest | Automated testing |
+| Supertest | HTTP endpoint testing |
+| Docker | Containerization |
 
 ## Project Structure
 
@@ -31,9 +36,10 @@ smart-api-rate-limiter/
 │   ├── middleware/
 │   ├── services/
 │   ├── routes/
+│   ├── utils/
+│   ├── app.js
 │   └── server.js
 ├── tests/
-├── docker/
 ├── .env.example
 ├── .gitignore
 ├── package.json
@@ -57,16 +63,28 @@ Install dependencies:
 npm install
 ```
 
-Start the development server:
+Configure environment variables by copying `.env.example` to `.env`.
+
+## Running with Docker
+
+Start the application and Redis:
 
 ```bash
-npm run dev
+docker compose up --build
 ```
 
-The server runs at:
+The API will be available at:
 
 ```text
 http://localhost:3000
+```
+
+## Running Locally
+
+Start Redis separately, then run:
+
+```bash
+npm run dev
 ```
 
 ## API Endpoints
@@ -74,28 +92,65 @@ http://localhost:3000
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/` | API information |
-| GET | `/api/health` | Server health status |
-| GET | `/api/test` | Test API endpoint |
+| GET | `/api/health` | Health check |
+| GET | `/api/test` | General rate-limited endpoint |
+| GET | `/api/premium` | Premium rate-limited endpoint |
+| GET | `/api/strict` | Strict rate-limited endpoint |
+| GET | `/api/analytics/summary` | Tracked client count |
+| GET | `/api/analytics/client/:ip` | Client request count |
 
-## Example Response
+## Rate Limiting Configuration
+
+| Endpoint | Request limit | Time window |
+|---|---:|---|
+| `/api/test` | 10 requests | 1 minute |
+| `/api/premium` | 100 requests | 1 minute |
+| `/api/strict` | 5 requests | 1 minute |
+
+## Response Headers
+
+The API provides rate-limit information through response headers:
+
+- `RateLimit-Limit`: Maximum allowed requests.
+- `RateLimit-Remaining`: Remaining requests.
+- `RateLimit-Reset`: Seconds until the current window expires.
+- `Retry-After`: Seconds to wait after exceeding the limit.
+
+## Example Rate Limit Response
 
 ```json
 {
-  "status": "success",
-  "message": "Smart API Rate Limiter is running"
+  "status": "error",
+  "message": "Too many requests. Please try again later.",
+  "limit": 10,
+  "remaining": 0,
+  "retryAfter": 30
 }
+```
+
+## Testing
+
+Run automated tests:
+
+```bash
+npm test
 ```
 
 ## Development Roadmap
 
-- [x] Initialize Node.js and Express project.
-- [ ] Configure Redis connection.
-- [ ] Implement IP-based rate limiting.
-- [ ] Add configurable request limits.
-- [ ] Implement rate-limit response headers.
-- [ ] Add automated tests.
-- [ ] Add Docker support.
-- [ ] Implement API usage analytics.
+- [x] Express server setup.
+- [x] Redis connection.
+- [x] Redis-based request tracking.
+- [x] IP-based rate limiting.
+- [x] Configurable rate limits.
+- [x] Rate-limit response headers.
+- [x] Basic analytics endpoints.
+- [x] Automated middleware and service tests.
+- [x] Docker configuration.
+- [ ] Authentication integration.
+- [ ] Advanced analytics dashboard.
+- [ ] Distributed load testing.
+- [ ] Performance benchmarking.
 
 ## Author
 
