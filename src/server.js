@@ -1,35 +1,44 @@
-const express = require("express");
-const apiRoutes = require("./routes/apiRoutes");
+require("dotenv").config();
 
-const app = express();
+const app = require("./app");
+
+const {
+    connectRedis,
+    disconnectRedis
+} = require("./config/redis");
+
 const PORT = process.env.PORT || 3000;
 
-// Middleware
-app.use(express.json());
+async function startServer() {
+    try {
+        await connectRedis();
 
-// Root endpoint
-app.get("/", (req, res) => {
-    res.status(200).json({
-        status: "success",
-        message: "Smart API Rate Limiter is running",
-        version: "1.0.0"
-    });
-});
+        const server = app.listen(PORT, () => {
+            console.log(`Server running at http://localhost:${PORT}`);
+        });
 
-// API routes
-app.use("/api", apiRoutes);
+        async function shutdown() {
+            console.log("Shutting down server...");
 
-// Handle unknown routes
-app.use((req, res) => {
-    res.status(404).json({
-        status: "error",
-        message: "Route not found"
-    });
-});
+            server.close(async () => {
+                try {
+                    await disconnectRedis();
+                    console.log("Redis disconnected.");
+                    process.exit(0);
+                } catch (error) {
+                    console.error("Shutdown error:", error);
+                    process.exit(1);
+                }
+            });
+        }
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
-});
+        process.on("SIGINT", shutdown);
+        process.on("SIGTERM", shutdown);
 
-module.exports = app;
+    } catch (error) {
+        console.error("Unable to start server:", error);
+        process.exit(1);
+    }
+}
+
+startServer();
