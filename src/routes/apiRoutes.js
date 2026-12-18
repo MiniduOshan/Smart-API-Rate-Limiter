@@ -1,21 +1,63 @@
 const express = require("express");
 
+const rateLimiter = require("../middleware/rateLimiter");
+
 const router = express.Router();
 
-// Health check
-router.get("/health", (req, res) => {
-    res.status(200).json({
+// General API: 10 requests per minute
+const generalLimiter = rateLimiter({
+    windowMs: 60 * 1000,
+    maxRequests: 10,
+    keyPrefix: "general"
+});
+
+// Premium API: 100 requests per minute
+const premiumLimiter = rateLimiter({
+    windowMs: 60 * 1000,
+    maxRequests: 100,
+    keyPrefix: "premium"
+});
+
+// Strict API: 5 requests per minute
+const strictLimiter = rateLimiter({
+    windowMs: 60 * 1000,
+    maxRequests: 5,
+    keyPrefix: "strict"
+});
+
+// General endpoint
+router.get("/test", generalLimiter, (req, res) => {
+    res.json({
         status: "success",
-        message: "API is healthy",
-        timestamp: new Date().toISOString()
+        message: "General API endpoint working",
+        limit: 10
     });
 });
 
-// Test endpoint
-router.get("/test", (req, res) => {
-    res.status(200).json({
+// Premium endpoint
+router.get("/premium", premiumLimiter, (req, res) => {
+    res.json({
         status: "success",
-        message: "Test API endpoint working"
+        message: "Premium API endpoint working",
+        limit: 100
+    });
+});
+
+// Strict endpoint
+router.get("/strict", strictLimiter, (req, res) => {
+    res.json({
+        status: "success",
+        message: "Strict API endpoint working",
+        limit: 5
+    });
+});
+
+// Health check
+router.get("/health", (req, res) => {
+    res.json({
+        status: "success",
+        message: "API is healthy",
+        timestamp: new Date().toISOString()
     });
 });
 
