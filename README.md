@@ -136,21 +136,6 @@ Run automated tests:
 npm test
 ```
 
-## Development Roadmap
-
-- [x] Express server setup.
-- [x] Redis connection.
-- [x] Redis-based request tracking.
-- [x] IP-based rate limiting.
-- [x] Configurable rate limits.
-- [x] Rate-limit response headers.
-- [x] Basic analytics endpoints.
-- [x] Automated middleware and service tests.
-- [x] Docker configuration.
-- [ ] Authentication integration.
-- [ ] Advanced analytics dashboard.
-- [ ] Distributed load testing.
-- [ ] Performance benchmarking.
 
 ## Author
 
