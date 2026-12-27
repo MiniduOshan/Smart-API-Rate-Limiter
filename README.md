@@ -13,7 +13,7 @@ A Redis-powered API rate-limiting service built using Node.js and Express.js. It
 - Standard rate-limit response headers.
 - HTTP 429 responses when limits are exceeded.
 - API usage analytics endpoints.
-- Automated tests using Jest and Supertest.
+- Automated tests using Jest and SuperTest.
 - Docker and Docker Compose support.
 
 ## Technology Stack
@@ -135,7 +135,6 @@ Run automated tests:
 ```bash
 npm test
 ```
-
 
 ## Author
 
